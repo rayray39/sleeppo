@@ -12,35 +12,84 @@ This document briefly describes how the interface will look like and the compone
 - use zinc-100 (#f4f4f5) for the background colours of the table and dialog.
 - use white as the main background color for the app.
 - use 'JetBrains Mono' as the default font family.
-- all buttons are to be zinc-900 (#18181b), and the text colors inside the buttons are to be white. 
+- use the default theme for all buttons.
 
 ### Components
-- All components on each respective screen is centered vertically and horizontally.
 - The number order of the components represent their vertical ordering (e.g. component 1 is vertically on top of component 2).  
 
-## Main screen
-Components:
-1. main name of the app, 'Sleeppo', placed at the top of the screen.
-2. table that shows last 7 days of sleep logs
-    - first col (Date): date in order of recency (newest log is at the top).
-    - second col (Sleep Log): truncated sleep log, showing first 20 chars ending with ellipsis.
-    - third col (Quality): quality of sleep rating, shown as a number (1-5).
-    - forth col: edit button.
-3. log button, placed at the bottom of the screen, that opens up the Log dialog when clicked.
+#### List of components (id, description):
 
-specific shadcn components:
-- Table, https://ui.shadcn.com/docs/components/base/table
-- Button, https://ui.shadcn.com/docs/components/base/button
+Buttons (https://ui.shadcn.com/docs/components/base/button):
+- `goToAnalyticsPageButton`, routes to the analytics page
+- `goToLogsPageButton`, routes to the logs page
+- `logSleepRecordButton`, opens the dialog to log a sleep record
+- `saveSleepLogButton`, saves the sleep log to database
 
-## Log dialog
-Components:
-1. a text, that says "sleep log for: DATE", where DATE is in DD/MM/YYYY.
-2. a textbox, for the user to type in their sleep log (describe how their sleep felt and other notes).
-3. a slider, for the user to rate their sleep quality from 1 (very bad) - 5 (very good), default to 3.
-4. a row of 2 buttons, a cancel button and a submit button.
+ButtonGroup (https://ui.shadcn.com/docs/components/base/button-group):
+- `homePageButtonGroup`, button group containing goToAnalyticsPageButton and goToLogsPageButton
 
-specific shadcn components:
-- Dialog, https://ui.shadcn.com/docs/components/base/dialog
-- Textarea, https://ui.shadcn.com/docs/components/base/textarea
-- Slider, https://ui.shadcn.com/docs/components/base/slider
-- Button, https://ui.shadcn.com/docs/components/base/button
+Table (https://ui.shadcn.com/docs/components/base/table):
+- `sleepRecordsTable`, table containing the sleep records for the past 7 days
+
+Dialog (https://ui.shadcn.com/docs/components/base/dialog):
+- `recordSleepLogDialog`, the dialog containing a textarea and a slider
+
+Textarea (https://ui.shadcn.com/docs/components/base/field#textarea):
+- `sleepLogTextArea`, contains user written sleep notes
+
+Slider (https://ui.shadcn.com/docs/components/base/field#textarea):
+- `sleepQualitySlider`, slider to indicate quality of sleep rating
+
+## Pages
+1. Home page
+
+UI components that will be on this page:
+- a button group (`homePageButtonGroup`):
+    - first button (on the left), `goToAnalyticsPageButton` button
+    - second button (on the right), `goToLogsPageButton` button
+
+2. Logs page
+
+UI components that will be on this page:
+- `sleepRecordsTable`
+- `logSleepRecordButton`
+- `recordSleepLogDialog`
+    - `sleepLogTextArea`
+    - `sleepQualitySlider`
+    - `saveSleepLogButton`
+
+### sleepRecordsTable
+- first col (Date): date in order of recency (newest log is at the top).
+- second col (Sleep Log): truncated sleep log, showing first 20 chars ending with ellipsis.
+- third col (Quality): quality of sleep rating, shown as a number (1-5).
+- forth col: edit button.
+
+### logSleepRecordButton
+- text inside the button: "Record"
+- this button is part of the Dialog's 'DialogTrigger' render attribute.
+
+### recordSleepLogDialog
+UI components that will be inside the dialog:
+- `sleepLogTextArea`
+- `sleepQualitySlider`
+- `saveSleepLogButton`
+
+The dialog that I want has this composition:
+
+Dialog
+├── DialogTrigger (render = logSleepRecordButton)
+└── DialogContent
+    ├── DialogHeader
+    │   ├── DialogTitle: "Sleep log for {PREVIOUS_NIGHT_DATE}"
+    │   ├── DialogDescription: "Write how you felt and rate the quality of your sleep."
+    |   └── FieldGroup:
+    |       ├── Field
+    |       │   ├── FieldLabel (htmlFor = "sleepLogTextArea", "Sleep Log")
+    |       │   ├── Textarea (id = "sleepLogTextArea", rows = 6)
+    |       │   └── FieldError (textarea cannot be empty when the saveSleepLogButton is clicked)
+    |       └── Field
+    |           ├── FieldLabel (htmlFor = "sleepQualitySlider", "Rate your sleep (1 - 5).")
+    |           └── Slider (id = "sleepQualitySlider", min = 1, max = 5, step = 1)
+    └── DialogFooter
+        ├── DialogClose (render = an outline button with text "Cancel")
+        └── saveSleepLogButton: (text = "Save record", onCllick = )
