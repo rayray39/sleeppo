@@ -4,7 +4,8 @@ This document briefly describes how the interface will look like and the compone
 - refer to `references/architecture.md` for architecture overview.
 
 ## Rules:
-- use components from shadcn.
+- use components from shadcn, **Base UI registry** (the `/docs/components/base/...` pages linked
+  below), not the Radix default. Composition is via the `render` prop, not `asChild`.
 
 ### Color schemes and Fonts:
 - use zinc-900 (#18181b) for all text colors (texts that are not inside buttons).
@@ -48,7 +49,7 @@ Calendar (https://ui.shadcn.com/docs/components/base/calendar):
 Textarea (https://ui.shadcn.com/docs/components/base/field#textarea):
 - `sleepLogTextArea`, contains user written sleep notes
 
-Slider (https://ui.shadcn.com/docs/components/base/field#textarea):
+Slider (https://ui.shadcn.com/docs/components/base/slider):
 - `sleepQualitySlider`, slider to indicate quality of sleep rating
 
 ## Pages
@@ -72,10 +73,14 @@ UI components that will be on this page:
     - `saveSleepLogButton`
 
 ### sleepRecordsTable
-- first col: (Created At): date, displayed in DD/MM/YYYY, in order of recency (newest log is at the top).
-- second col (Sleep Log): truncated sleep log, showing first 20 chars ending with ellipsis.
+- first col (Date): the record's `sleepDate` — the night the sleep happened, not the insert
+  timestamp — displayed in DD/MM/YYYY, in order of recency (newest night is at the top).
+- second col (Sleep Log): truncated sleep log, showing first 20 chars ending with ellipsis. Logs of
+  20 chars or fewer are shown whole, with no ellipsis.
 - third col (Quality): quality of sleep rating, shown as a number (1-5).
 - forth col: `editSleepLogButton`
+- at most 7 rows. If fewer records exist, render only those; do not pad. With none, render a single
+  full-width row reading "No sleep records yet."
 
 ### logSleepRecordButton
 - text inside the button: "Record"
@@ -103,7 +108,17 @@ Dialog
     |       │   └── FieldError (textarea cannot be empty when the saveSleepLogButton is clicked)
     |       └── Field
     |           ├── FieldLabel (htmlFor = "sleepQualitySlider", "Rate your sleep (1 - 5).")
-    |           └── Slider (id = "sleepQualitySlider", min = 1, max = 5, step = 1)
+    |           └── Slider (id = "sleepQualitySlider", min = 1, max = 5, step = 1, default = 3)
     └── DialogFooter
         ├── DialogClose (render = an outline button with text "Cancel")
-        └── saveSleepLogButton: (text = "Save record", onCllick = )
+        └── saveSleepLogButton: (text = "Save record", onClick = submit handler)
+
+Notes on the dialog:
+- one component serves both create and edit, so `open` is controlled by the Logs page. The
+  `DialogTrigger` wrapping `logSleepRecordButton` opens it in create mode; `editSleepLogButton` on a
+  table row opens it in edit mode with that record's values loaded.
+- in edit mode the `sleepRecordDatePicker` is disabled and the title reads the record's own date.
+- `sleepRecordDatePicker` disables anything older than `today - 7 days` and anything on or after
+  today. Default selection is yesterday.
+- picking an in-window date that already has a record shows an inline message telling the user to
+  edit that entry from the table, and disables `saveSleepLogButton`.
