@@ -2,7 +2,6 @@
 This document briefly describes how the interface will look like and the components that make up each screen.  
 
 - refer to `references/architecture.md` for architecture overview.
-- refer to `references/logic.md` for business logic, how components affect each other.
 
 ## Rules:
 - use components from shadcn.
@@ -15,7 +14,15 @@ This document briefly describes how the interface will look like and the compone
 - use the default theme for all buttons.
 
 ### Components
-- The number order of the components represent their vertical ordering (e.g. component 1 is vertically on top of component 2).  
+This section lists the specific shadcn components for each page and what they do.
+
+Reusable components for Logs page:
+- `src/app/logs/_components/RecordSleepLogDialog.tsx`
+- `src/app/logs/_components/SleepRecordsTable.tsx`
+
+The rest of the components are not specific to any page, thus they do not need to be stored under 
+`src/components`. Just use a generic primitive with their ids updated to the ones stated below, for 
+identification.  
 
 #### List of components (id, description):
 
@@ -24,15 +31,19 @@ Buttons (https://ui.shadcn.com/docs/components/base/button):
 - `goToLogsPageButton`, routes to the logs page
 - `logSleepRecordButton`, opens the dialog to log a sleep record
 - `saveSleepLogButton`, saves the sleep log to database
+- `editSleepLogButton`, edit a sleep log entry
 
 ButtonGroup (https://ui.shadcn.com/docs/components/base/button-group):
-- `homePageButtonGroup`, button group containing goToAnalyticsPageButton and goToLogsPageButton
+- `homePageButtonGroup`, button group containing `goToAnalyticsPageButton` and `goToLogsPageButton`
 
 Table (https://ui.shadcn.com/docs/components/base/table):
 - `sleepRecordsTable`, table containing the sleep records for the past 7 days
 
 Dialog (https://ui.shadcn.com/docs/components/base/dialog):
 - `recordSleepLogDialog`, the dialog containing a textarea and a slider
+
+Calendar (https://ui.shadcn.com/docs/components/base/calendar):
+- `sleepRecordDatePicker`, the user selected date for the sleep record 
 
 Textarea (https://ui.shadcn.com/docs/components/base/field#textarea):
 - `sleepLogTextArea`, contains user written sleep notes
@@ -52,17 +63,19 @@ UI components that will be on this page:
 
 UI components that will be on this page:
 - `sleepRecordsTable`
+    - `editSleepLogButton`
 - `logSleepRecordButton`
 - `recordSleepLogDialog`
+    - `sleepRecordDatePicker`
     - `sleepLogTextArea`
     - `sleepQualitySlider`
     - `saveSleepLogButton`
 
 ### sleepRecordsTable
-- first col (Date): date in order of recency (newest log is at the top).
+- first col: (Created At): date, displayed in DD/MM/YYYY, in order of recency (newest log is at the top).
 - second col (Sleep Log): truncated sleep log, showing first 20 chars ending with ellipsis.
 - third col (Quality): quality of sleep rating, shown as a number (1-5).
-- forth col: edit button.
+- forth col: `editSleepLogButton`
 
 ### logSleepRecordButton
 - text inside the button: "Record"
@@ -70,6 +83,7 @@ UI components that will be on this page:
 
 ### recordSleepLogDialog
 UI components that will be inside the dialog:
+- `sleepRecordDatePicker`
 - `sleepLogTextArea`
 - `sleepQualitySlider`
 - `saveSleepLogButton`
@@ -80,7 +94,7 @@ Dialog
 ├── DialogTrigger (render = logSleepRecordButton)
 └── DialogContent
     ├── DialogHeader
-    │   ├── DialogTitle: "Sleep log for {PREVIOUS_NIGHT_DATE}"
+    │   ├── DialogTitle: "Sleep log for {sleepRecordDatePicker}"
     │   ├── DialogDescription: "Write how you felt and rate the quality of your sleep."
     |   └── FieldGroup:
     |       ├── Field
